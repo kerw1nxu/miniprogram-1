@@ -1,0 +1,346 @@
+<!-- 麻将计分助手 - 十字布局 -->
+<view class="container">
+  <!-- 十字形玩家按钮布局 -->
+  <view class="cross-layout">
+    <!-- 北 -->
+    <view class="row top">
+      <view 
+        class="player-card player-north {{players[3].highlight ? 'highlight' : ''}}" 
+        data-index="3"
+        bindtap="onPlayerTap"
+      >
+        <view class="content-wrapper rotate-north">
+          <text class="player-name">{{players[3].name}}</text>
+          <text class="player-score {{players[3].scoreChange > 0 ? 'score-up' : (players[3].scoreChange < 0 ? 'score-down' : '')}}">{{players[3].score}}</text>
+          <text class="score-change" wx:if="{{players[3].scoreChange}}">{{players[3].scoreChange > 0 ? '+' : ''}}{{players[3].scoreChange}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 中排：西 + 中间 + 东 -->
+    <view class="row middle">
+      <view 
+        class="player-card player-west {{players[2].highlight ? 'highlight' : ''}}" 
+        data-index="2"
+        bindtap="onPlayerTap"
+      >
+        <view class="content-wrapper rotate-west">
+          <text class="player-name">{{players[2].name}}</text>
+          <text class="player-score {{players[2].scoreChange > 0 ? 'score-up' : (players[2].scoreChange < 0 ? 'score-down' : '')}}">{{players[2].score}}</text>
+          <text class="score-change" wx:if="{{players[2].scoreChange}}">{{players[2].scoreChange > 0 ? '+' : ''}}{{players[2].scoreChange}}</text>
+        </view>
+      </view>
+
+      <view class="center-area">
+        <text class="center-text">麻将计分</text>
+      </view>
+
+      <view 
+        class="player-card player-east {{players[0].highlight ? 'highlight' : ''}}" 
+        data-index="0"
+        bindtap="onPlayerTap"
+      >
+        <view class="content-wrapper rotate-east">
+          <text class="player-name">{{players[0].name}}</text>
+          <text class="player-score {{players[0].scoreChange > 0 ? 'score-up' : (players[0].scoreChange < 0 ? 'score-down' : '')}}">{{players[0].score}}</text>
+          <text class="score-change" wx:if="{{players[0].scoreChange}}">{{players[0].scoreChange > 0 ? '+' : ''}}{{players[0].scoreChange}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 南 -->
+    <view class="row bottom">
+      <view 
+        class="player-card player-south {{players[1].highlight ? 'highlight' : ''}}" 
+        data-index="1"
+        bindtap="onPlayerTap"
+      >
+        <view class="content-wrapper rotate-south">
+          <text class="player-name">{{players[1].name}}</text>
+          <text class="player-score {{players[1].scoreChange > 0 ? 'score-up' : (players[1].scoreChange < 0 ? 'score-down' : '')}}">{{players[1].score}}</text>
+          <text class="score-change" wx:if="{{players[1].scoreChange}}">{{players[1].scoreChange > 0 ? '+' : ''}}{{players[1].scoreChange}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作区 -->
+  <view class="action-area">
+    <view class="action-btn history-btn" bindtap="onShowHistory">
+      <view class="btn-bg"></view>
+      <text class="btn-icon">📜</text>
+      <text class="btn-text">历史记录</text>
+    </view>
+    <view class="action-btn reset-btn" bindtap="onReset">
+      <view class="btn-bg reset-bg"></view>
+      <text class="btn-icon">🔄</text>
+      <text class="btn-text">重置分数</text>
+    </view>
+  </view>
+
+  <!-- 历史记录弹窗 -->
+  <view class="modal-mask" wx:if="{{showHistoryModal}}" bindtap="closeHistoryModal">
+    <view class="modal-content modal-history" catchtap="stopPropagation">
+      <view class="modal-title">历史记录</view>
+      <view class="modal-subtitle">共 {{history.length}} 局</view>
+      
+      <scroll-view class="history-list" scroll-y type="list">
+        <view class="history-empty" wx:if="{{history.length === 0}}">
+          <text class="empty-text">暂无记录</text>
+        </view>
+        
+        <view 
+          class="history-item" 
+          wx:for="{{history}}" 
+          wx:for-index="idx"
+          wx:key="id"
+        >
+          <!-- 第一行：第几局 + 胡牌信息 -->
+          <view class="history-header">
+            <text class="history-round">第{{history.length - idx}}局</text>
+            <view class="history-info">
+              <text class="history-winner">{{item.winnerName}}胡牌</text>
+              <text class="history-type type-{{item.scoreType.type}}">{{item.scoreType.name}}</text>
+              <text class="history-dianpao" wx:if="{{item.dianPaoIndex >= 0}}">{{item.dianPaoName}}点炮</text>
+            </view>
+          </view>
+          
+          <!-- 第二行：四个方位方块 -->
+          <view class="history-scores">
+            <view class="score-row">
+              <view class="score-box score-east">
+                <text class="box-label">东</text>
+                <text class="box-value {{item.scoreChanges[0].change > 0 ? 'positive' : 'negative'}}">{{item.scoreChanges[0].change > 0 ? '+' : ''}}{{item.scoreChanges[0].change}}</text>
+              </view>
+              <view class="score-box score-south">
+                <text class="box-label">南</text>
+                <text class="box-value {{item.scoreChanges[1].change > 0 ? 'positive' : 'negative'}}">{{item.scoreChanges[1].change > 0 ? '+' : ''}}{{item.scoreChanges[1].change}}</text>
+              </view>
+              <view class="score-box score-west">
+                <text class="box-label">西</text>
+                <text class="box-value {{item.scoreChanges[2].change > 0 ? 'positive' : 'negative'}}">{{item.scoreChanges[2].change > 0 ? '+' : ''}}{{item.scoreChanges[2].change}}</text>
+              </view>
+              <view class="score-box score-north">
+                <text class="box-label">北</text>
+                <text class="box-value {{item.scoreChanges[3].change > 0 ? 'positive' : 'negative'}}">{{item.scoreChanges[3].change > 0 ? '+' : ''}}{{item.scoreChanges[3].change}}</text>
+              </view>
+            </view>
+          </view>
+          
+          <!-- 第三行：操作按钮 -->
+          <view class="history-actions">
+            <view class="action-btn-small edit-btn" data-index="{{idx}}" bindtap="onEditRecord">
+              <text class="btn-icon-small">✏️</text>
+              <text class="btn-text-small">修改</text>
+            </view>
+            <view class="action-btn-small delete-btn" data-index="{{idx}}" bindtap="onDeleteRecord">
+              <text class="btn-icon-small">🗑️</text>
+              <text class="btn-text-small">删除</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+      
+      <view class="modal-cancel" bindtap="closeHistoryModal">关闭</view>
+    </view>
+  </view>
+
+  <!-- 编辑记录弹窗 -->
+  <view class="modal-mask" wx:if="{{showEditModal}}" bindtap="closeEditModal">
+    <view class="modal-content modal-edit" catchtap="stopPropagation">
+      <view class="modal-title">修改记录</view>
+      <view class="modal-subtitle">第{{history.length - editingIndex}}局 - {{editingRecord.winnerName}} 胡牌</view>
+      
+      <view class="edit-tips">选择新的胡牌类型：</view>
+      
+      <view class="type-list-three-col">
+        <view class="type-col">
+          <view class="type-col-title">杠</view>
+          <view 
+            class="type-item type-gang {{editingRecord.newScoreType.name === item.name ? 'selected' : ''}}" 
+            wx:for="{{scoreTypes}}"
+            wx:for-item="item"
+            wx:key="name"
+            wx:if="{{item.type === 'gang'}}"
+            data-type="{{item}}"
+            bindtap="onEditSelectType"
+          >
+            <text class="type-name">{{item.name}}</text>
+          </view>
+        </view>
+        
+        <view class="type-col">
+          <view class="type-col-title">自摸</view>
+          <view 
+            class="type-item type-zimo {{editingRecord.newScoreType.name === item.name ? 'selected' : ''}}" 
+            wx:for="{{scoreTypes}}"
+            wx:for-item="item"
+            wx:key="name"
+            wx:if="{{item.type === 'zimo'}}"
+            data-type="{{item}}"
+            bindtap="onEditSelectType"
+          >
+            <text class="type-name">{{item.name}}</text>
+          </view>
+        </view>
+        
+        <view class="type-col">
+          <view class="type-col-title">点炮</view>
+          <view 
+            class="type-item type-dianpao {{editingRecord.newScoreType.name === item.name ? 'selected' : ''}}" 
+            wx:for="{{scoreTypes}}"
+            wx:for-item="item"
+            wx:key="name"
+            wx:if="{{item.type === 'dianpao'}}"
+            data-type="{{item}}"
+            bindtap="onEditSelectType"
+          >
+            <text class="type-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-cancel" bindtap="closeEditModal">取消</view>
+    </view>
+  </view>
+
+  <!-- 自定义弹窗 - 胡牌类型选择 -->
+  <view class="modal-mask" wx:if="{{showTypeModal}}" bindtap="closeModals">
+    <view class="modal-content modal-type" catchtap="stopPropagation">
+      <view class="type-modal-wrapper {{currentWinner === 0 ? 'rotate-east' : (currentWinner === 1 ? 'rotate-south' : (currentWinner === 2 ? 'rotate-west' : 'rotate-north'))}}">
+        <view class="modal-title">{{players[currentWinner].name}} 胡牌</view>
+        <view class="modal-subtitle">选择胡牌类型</view>
+        <!-- 南北方向：单列排列 -->
+        <view class="type-list-single-col" wx:if="{{currentWinner === 1 || currentWinner === 3}}">
+          <view 
+            class="type-item type-{{item.type}}" 
+            wx:for="{{scoreTypes}}" 
+            wx:key="name"
+            data-type="{{item}}"
+            bindtap="onSelectType"
+          >
+            <text class="type-name">{{item.name}}</text>
+          </view>
+        </view>
+        
+        <!-- 东西方向：三列排列，左右拉长 -->
+        <view class="type-list-three-col" wx:if="{{currentWinner === 0 || currentWinner === 2}}">
+          <!-- 杠类 -->
+          <view class="type-col">
+            <view class="type-col-title">杠</view>
+            <view 
+              class="type-item type-gang" 
+              wx:for="{{scoreTypes}}"
+              wx:for-item="item"
+              wx:key="name"
+              wx:if="{{item.type === 'gang'}}"
+              data-type="{{item}}"
+              bindtap="onSelectType"
+            >
+              <text class="type-name">{{item.name}}</text>
+            </view>
+          </view>
+          
+          <!-- 自摸类 -->
+          <view class="type-col">
+            <view class="type-col-title">自摸</view>
+            <view 
+              class="type-item type-zimo" 
+              wx:for="{{scoreTypes}}"
+              wx:for-item="item"
+              wx:key="name"
+              wx:if="{{item.type === 'zimo'}}"
+              data-type="{{item}}"
+              bindtap="onSelectType"
+            >
+              <text class="type-name">{{item.name}}</text>
+            </view>
+          </view>
+          
+          <!-- 点炮类 -->
+          <view class="type-col">
+            <view class="type-col-title">点炮</view>
+            <view 
+              class="type-item type-dianpao" 
+              wx:for="{{scoreTypes}}"
+              wx:for-item="item"
+              wx:key="name"
+              wx:if="{{item.type === 'dianpao'}}"
+              data-type="{{item}}"
+              bindtap="onSelectType"
+            >
+              <text class="type-name">{{item.name}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="modal-cancel" bindtap="closeModals">取消</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 自定义弹窗 - 放炮者选择（十字布局） -->
+  <view class="modal-mask" wx:if="{{showDianPaoModal}}" bindtap="closeModals">
+    <view class="modal-content modal-dianpao" catchtap="stopPropagation">
+      <view class="modal-title">谁放炮了？</view>
+      <view class="modal-subtitle">{{selectedType.name}}</view>
+      
+      <!-- 十字布局的点炮选择 -->
+      <view class="dianpao-cross-layout">
+        <!-- 北 -->
+        <view class="dianpao-row top" wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 3) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 3)}}">
+          <view 
+            class="dianpao-option player-north" 
+            data-index="3"
+            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+          >
+            <view class="content-wrapper rotate-north">
+              <text class="option-name">北</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 中排：西 + 空白 + 东 -->
+        <view class="dianpao-row middle">
+          <view 
+            class="dianpao-option player-west" 
+            wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 2) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 2)}}"
+            data-index="2"
+            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+          >
+            <view class="content-wrapper rotate-west">
+              <text class="option-name">西</text>
+            </view>
+          </view>
+          
+          <view class="dianpao-center-placeholder" wx:if="{{(showDianPaoModal && !editingRecord && (currentWinner === 0 || currentWinner === 1)) || (showDianPaoModal && editingRecord && (editingRecord.winnerIndex === 0 || editingRecord.winnerIndex === 1))}}"></view>
+          
+          <view 
+            class="dianpao-option player-east" 
+            wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 0) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 0)}}"
+            data-index="0"
+            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+          >
+            <view class="content-wrapper rotate-east">
+              <text class="option-name">东</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 南 -->
+        <view class="dianpao-row bottom" wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 1) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 1)}}">
+          <view 
+            class="dianpao-option player-south" 
+            data-index="1"
+            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+          >
+            <view class="content-wrapper rotate-south">
+              <text class="option-name">南</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      
+      <view class="modal-cancel" bindtap="closeModals">取消</view>
+    </view>
+  </view>
+</view>

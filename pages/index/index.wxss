@@ -1,0 +1,680 @@
+/* 麻将计分助手样式 - 十字布局 */
+
+page {
+  height: 100%;
+  background-color: #0d3b1e;
+}
+
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+
+/* 十字布局容器 */
+.cross-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 每一行 */
+.row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.top, .bottom {
+  height: 30%;
+}
+
+.middle {
+  height: 40%;
+  justify-content: space-between;
+  padding: 0 20rpx;
+}
+
+/* 玩家卡片 */
+.player-card {
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 24rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.4);
+  border: 4rpx solid rgba(255, 255, 255, 0.2);
+  position: relative;
+}
+
+.player-card:active {
+  opacity: 0.8;
+  transform: scale(0.95);
+}
+
+/* 内容包装器 - 用于旋转 */
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 四个方位朝向：文字对着各自玩家 */
+.rotate-south { transform: rotate(0deg); }
+.rotate-north { transform: rotate(180deg); }
+.rotate-east { transform: rotate(-90deg); }
+.rotate-west { transform: rotate(90deg); }
+
+/* 四个方位配色 */
+.player-east { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+.player-south { background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%); }
+.player-west { background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%); }
+.player-north { background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%); }
+
+/* 高亮状态 */
+.player-card.highlight {
+  box-shadow: 0 0 60rpx rgba(255, 215, 0, 0.9);
+  border-color: #ffd700;
+}
+
+/* 玩家名称 */
+.player-name {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: #fff;
+  margin-bottom: 16rpx;
+  text-shadow: 2rpx 2rpx 6rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 玩家分数 */
+.player-score {
+  font-size: 60rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 2rpx 2rpx 6rpx rgba(0, 0, 0, 0.5);
+}
+
+.score-up { color: #90EE90 !important; }
+.score-down { color: #FFD700 !important; }
+
+/* 分数变化提示 */
+.score-change {
+  position: absolute;
+  bottom: 30rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #fff;
+  opacity: 0;
+  animation: fadeInUp 0.5s ease forwards;
+  text-shadow: 2rpx 2rpx 4rpx rgba(0, 0, 0, 0.7);
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 中间区域 */
+.center-area {
+  width: 140rpx;
+  height: 140rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.center-text {
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+  writing-mode: vertical-rl;
+}
+
+/* 底部操作区 */
+.action-area {
+  padding: 40rpx 30rpx 50rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30rpx;
+  position: relative;
+  z-index: 100;
+}
+
+.action-btn {
+  width: 320rpx;
+  height: 110rpx;
+  border-radius: 55rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.3);
+  transition: all 0.2s ease;
+}
+
+.btn-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+  border-radius: 55rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
+}
+
+.reset-bg {
+  background: linear-gradient(135deg, rgba(240, 147, 251, 0.8) 0%, rgba(245, 87, 108, 0.8) 100%);
+}
+
+.btn-icon {
+  font-size: 36rpx;
+  margin-bottom: 6rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-text {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: bold;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.2);
+}
+
+.action-btn:active .btn-bg {
+  opacity: 0.9;
+}
+
+/* ========== 自定义弹窗样式 ========== */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  width: 80%;
+  max-width: 600rpx;
+  background: #1a1a2e;
+  border-radius: 24rpx;
+  padding: 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+/* 胡牌类型弹窗 - 可旋转 */
+.modal-type {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.type-modal-wrapper {
+  background: #1a1a2e;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.5);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  transition: transform 0.3s ease;
+  width: 90vw;
+  max-width: 800rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  text-align: center;
+  margin-bottom: 6rpx;
+}
+
+.modal-subtitle {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+  margin-bottom: 20rpx;
+}
+
+/* ========== 点炮选择弹窗 - 十字布局 ========== */
+.modal-dianpao {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  width: 90%;
+  max-width: 700rpx;
+}
+
+.dianpao-cross-layout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.dianpao-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.dianpao-row.top,
+.dianpao-row.bottom {
+  height: 180rpx;
+}
+
+.dianpao-row.middle {
+  height: 200rpx;
+  justify-content: space-between;
+  padding: 0 60rpx;
+}
+
+.dianpao-option {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 20rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.5);
+  border: 4rpx solid rgba(255, 255, 255, 0.3);
+  position: relative;
+}
+
+.dianpao-option:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+.dianpao-center-placeholder {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.dianpao-option .option-name {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 2rpx 2rpx 6rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 胡牌类型列表 - 单列布局（南北方向） */
+.type-list-single-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.type-list-single-col .type-item {
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 30rpx 40rpx;
+  min-height: auto;
+}
+
+.type-list-single-col .type-name {
+  font-size: 36rpx;
+}
+
+/* 胡牌类型列表 - 三列布局（东西方向） */
+.type-list-three-col {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 40rpx;
+  margin-bottom: 30rpx;
+}
+
+.type-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 200rpx;
+}
+
+.type-col-title {
+  font-size: 32rpx;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  padding: 12rpx 0;
+  border-bottom: 2rpx solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 10rpx;
+}
+
+.type-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 20rpx;
+  border-radius: 16rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  min-height: 80rpx;
+}
+
+.type-item.type-gang { border-left: 6rpx solid #e74c3c; }
+.type-item.type-zimo { border-left: 6rpx solid #27ae60; }
+.type-item.type-dianpao { border-left: 6rpx solid #f39c12; }
+
+.type-item:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.type-name {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.type-desc {
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+}
+
+/* 放炮者选择 */
+.player-list {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  margin-bottom: 30rpx;
+}
+
+.player-option {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 20rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.3);
+}
+
+.player-option.east { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
+.player-option.south { background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%); }
+.player-option.west { background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%); }
+.player-option.north { background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%); }
+
+.player-option:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+.option-name {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+/* 取消按钮 */
+.modal-cancel {
+  text-align: center;
+  padding: 16rpx;
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.6);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+  margin: 10rpx -40rpx -40rpx -40rpx;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 0 0 20rpx 20rpx;
+}
+
+.modal-cancel:active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 点炮弹窗的取消按钮 */
+.modal-dianpao .modal-cancel {
+  background: #1a1a2e;
+  margin: 30rpx auto 0;
+  width: 200rpx;
+  border-radius: 44rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.2);
+}
+
+/* ========== 历史记录弹窗 ========== */
+.modal-history {
+  width: 90%;
+  max-width: 700rpx;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.history-list {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.history-empty {
+  padding: 60rpx 0;
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.history-item {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 24rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+}
+
+/* 第一行：第几局 + 胡牌信息 */
+.history-header {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.history-round {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #ffd700;
+  background: rgba(255, 215, 0, 0.15);
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(255, 215, 0, 0.3);
+  flex-shrink: 0;
+}
+
+.history-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.history-winner {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: bold;
+}
+
+.history-type {
+  font-size: 24rpx;
+  padding: 6rpx 14rpx;
+  border-radius: 8rpx;
+  font-weight: bold;
+}
+
+.history-type.type-gang { background: rgba(231, 76, 60, 0.3); color: #e74c3c; }
+.history-type.type-zimo { background: rgba(39, 174, 96, 0.3); color: #27ae60; }
+.history-type.type-dianpao { background: rgba(243, 156, 18, 0.3); color: #f39c12; }
+
+.history-dianpao {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+/* 第二行：四个方位方块 */
+.history-scores {
+  margin-bottom: 20rpx;
+}
+
+.score-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.score-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 10rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.15);
+  min-height: 120rpx;
+}
+
+.score-box.score-east { 
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.25), rgba(192, 57, 43, 0.25)); 
+  border-color: rgba(231, 76, 60, 0.4); 
+}
+.score-box.score-south { 
+  background: linear-gradient(135deg, rgba(39, 174, 96, 0.25), rgba(30, 132, 73, 0.25)); 
+  border-color: rgba(39, 174, 96, 0.4); 
+}
+.score-box.score-west { 
+  background: linear-gradient(135deg, rgba(142, 68, 173, 0.25), rgba(108, 52, 131, 0.25)); 
+  border-color: rgba(142, 68, 173, 0.4); 
+}
+.score-box.score-north { 
+  background: linear-gradient(135deg, rgba(41, 128, 185, 0.25), rgba(26, 82, 118, 0.25)); 
+  border-color: rgba(41, 128, 185, 0.4); 
+}
+
+.box-label {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: bold;
+  margin-bottom: 12rpx;
+}
+
+.box-value {
+  font-size: 34rpx;
+  font-weight: bold;
+}
+
+.box-value.positive { color: #90EE90; }
+.box-value.negative { color: #FFB6C1; }
+
+/* 第三行：操作按钮 */
+.history-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 20rpx;
+}
+
+.action-btn-small {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 28rpx;
+  font-size: 26rpx;
+  transition: all 0.2s ease;
+}
+
+.action-btn-small.edit-btn {
+  background: rgba(52, 152, 219, 0.2);
+  color: #3498db;
+  border: 2rpx solid rgba(52, 152, 219, 0.4);
+}
+
+.action-btn-small.delete-btn {
+  background: rgba(231, 76, 60, 0.2);
+  color: #e74c3c;
+  border: 2rpx solid rgba(231, 76, 60, 0.4);
+}
+
+.action-btn-small:active {
+  transform: scale(0.95);
+  opacity: 0.8;
+}
+
+.btn-icon-small {
+  font-size: 26rpx;
+}
+
+.btn-text-small {
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* ========== 编辑弹窗 ========== */
+.modal-edit {
+  width: 90%;
+  max-width: 800rpx;
+}
+
+.edit-tips {
+  font-size: 28rpx;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.type-item.selected {
+  background: rgba(255, 215, 0, 0.3);
+  border-color: #ffd700;
+  box-shadow: 0 0 20rpx rgba(255, 215, 0, 0.4);
+}

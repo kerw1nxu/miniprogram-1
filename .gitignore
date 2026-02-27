@@ -1,0 +1,19 @@
+# macOS
+.DS_Store
+
+# 微信小程序
+project.private.config.json
+
+# 日志
+logs/
+*.log
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 依赖
+node_modules/
+miniprogram_npm/
