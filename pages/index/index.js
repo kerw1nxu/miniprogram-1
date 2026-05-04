@@ -1,11 +1,78 @@
 // 麻将计分助手
+const INITIAL_SCORE = 20;
+const MAX_HISTORY_COUNT = 50;
+const FEEDBACK_DURATION = 3000;
+
+function getScoreChanges(scoreType, winnerIndex, dianPaoIndex) {
+  const changes = [0, 0, 0, 0];
+
+  if (scoreType.type === 'dianpao') {
+    const winnerGain = scoreType.value === 4 ? 8 : 6;
+    const dianPaoLoss = scoreType.value === 4 ? -4 : -2;
+    const otherLoss = -2;
+
+    changes[winnerIndex] = winnerGain;
+    changes[dianPaoIndex] = dianPaoLoss;
+    changes.forEach((_, index) => {
+      if (index !== winnerIndex && index !== dianPaoIndex) {
+        changes[index] = otherLoss;
+      }
+    });
+
+    return changes;
+  }
+
+  let winnerGain;
+  let othersLoss;
+  if (scoreType.name === '杠大8分') {
+    winnerGain = 24;
+    othersLoss = -8;
+  } else if (scoreType.name === '杠小6分') {
+    winnerGain = 18;
+    othersLoss = -6;
+  } else if (scoreType.value === 4) {
+    winnerGain = 12;
+    othersLoss = -4;
+  } else if (scoreType.value === 3) {
+    winnerGain = 9;
+    othersLoss = -3;
+  } else {
+    winnerGain = 6;
+    othersLoss = -2;
+  }
+
+  changes[winnerIndex] = winnerGain;
+  changes.forEach((_, index) => {
+    if (index !== winnerIndex) {
+      changes[index] = othersLoss;
+    }
+  });
+
+  return changes;
+}
+
+function normalizeRecord(record) {
+  return {
+    id: record.id,
+    timestamp: record.timestamp,
+    winnerIndex: record.winnerIndex,
+    winnerName: record.winnerName,
+    scoreType: record.scoreType,
+    dianPaoIndex: record.dianPaoIndex,
+    dianPaoName: record.dianPaoName,
+    scoreChanges: record.scoreChanges
+  };
+}
+
 Page({
+  scoreFeedbackTimer: null,
+
   data: {
     players: [
-      { id: 0, name: '东', score: 20, highlight: false, scoreChange: 0 },
-      { id: 1, name: '南', score: 20, highlight: false, scoreChange: 0 },
-      { id: 2, name: '西', score: 20, highlight: false, scoreChange: 0 },
-      { id: 3, name: '北', score: 20, highlight: false, scoreChange: 0 }
+      { id: 0, name: '东', score: INITIAL_SCORE, highlight: false, scoreChange: 0 },
+      { id: 1, name: '南', score: INITIAL_SCORE, highlight: false, scoreChange: 0 },
+      { id: 2, name: '西', score: INITIAL_SCORE, highlight: false, scoreChange: 0 },
+      { id: 3, name: '北', score: INITIAL_SCORE, highlight: false, scoreChange: 0 }
     ],
     showTypeModal: false,
     showDianPaoModal: false,
@@ -13,7 +80,6 @@ Page({
     showEditModal: false,
     currentWinner: 0,
     selectedType: null,
-    otherPlayers: [],
     editingRecord: null,
     editingIndex: -1,
     history: [],
@@ -33,10 +99,16 @@ Page({
     this.loadHistory();
   },
 
+  onUnload() {
+    this.clearScoreFeedbackTimer();
+  },
+
   loadHistory() {
     try {
-      const history = wx.getStorageSync('mahjong_history') || [];
+      const savedHistory = wx.getStorageSync('mahjong_history');
+      const history = Array.isArray(savedHistory) ? savedHistory.map(normalizeRecord) : [];
       this.setData({ history });
+      this.saveHistory(history);
     } catch (e) {
       console.error('加载历史记录失败', e);
     }
@@ -44,7 +116,7 @@ Page({
 
   saveHistory(history) {
     try {
-      wx.setStorageSync('mahjong_history', history);
+      wx.setStorageSync('mahjong_history', history.map(normalizeRecord));
     } catch (e) {
       console.error('保存历史记录失败', e);
     }
@@ -53,10 +125,10 @@ Page({
   loadScores() {
     try {
       const savedScores = wx.getStorageSync('mahjong_scores');
-      if (savedScores) {
+      if (Array.isArray(savedScores)) {
         const players = this.data.players.map((p, index) => ({
           ...p,
-          score: savedScores[index] || 20,
+          score: typeof savedScores[index] === 'number' ? savedScores[index] : INITIAL_SCORE,
           highlight: false,
           scoreChange: 0
         }));
@@ -67,9 +139,9 @@ Page({
     }
   },
 
-  saveScores() {
+  saveScores(players = this.data.players) {
     try {
-      const scores = this.data.players.map(p => p.score);
+      const scores = players.map(p => p.score);
       wx.setStorageSync('mahjong_scores', scores);
     } catch (e) {
       console.error('保存分数失败', e);
@@ -77,7 +149,7 @@ Page({
   },
 
   onPlayerTap(e) {
-    const winnerIndex = parseInt(e.currentTarget.dataset.index);
+    const winnerIndex = parseInt(e.currentTarget.dataset.index, 10);
     this.setData({
       showTypeModal: true,
       currentWinner: winnerIndex
@@ -99,96 +171,72 @@ Page({
   },
 
   showDianPaoSelector() {
-    const winnerIndex = this.data.currentWinner;
-    const otherPlayers = this.data.players
-      .map((p, index) => ({ ...p, index }))
-      .filter(p => p.index !== winnerIndex);
-    
     this.setData({
-      showDianPaoModal: true,
-      otherPlayers: otherPlayers
+      showDianPaoModal: true
     });
   },
 
   onSelectDianPao(e) {
-    const dianPaoIndex = parseInt(e.currentTarget.dataset.index);
-    this.setData({ showDianPaoModal: false });
-    this.calculateScore(this.data.selectedType, dianPaoIndex);
+    const dianPaoIndex = parseInt(e.currentTarget.dataset.index, 10);
+    const scoreType = this.data.selectedType;
+    if (this.data.editingRecord) {
+      this.setData({ showDianPaoModal: false });
+      this.applyEdit(this.data.editingRecord, dianPaoIndex);
+      return;
+    }
+
+    this.setData({ showDianPaoModal: false, selectedType: null });
+    this.calculateScore(scoreType, dianPaoIndex);
   },
 
   closeModals() {
-    this.setData({
+    const nextData = {
       showTypeModal: false,
-      showDianPaoModal: false
-    });
+      showDianPaoModal: false,
+      selectedType: null
+    };
+
+    if (this.data.showDianPaoModal && this.data.editingRecord) {
+      nextData.editingRecord = null;
+      nextData.editingIndex = -1;
+    }
+
+    this.setData(nextData);
   },
 
   stopPropagation() {
     // 阻止冒泡
   },
 
+  clearScoreFeedbackTimer() {
+    if (this.scoreFeedbackTimer) {
+      clearTimeout(this.scoreFeedbackTimer);
+      this.scoreFeedbackTimer = null;
+    }
+  },
+
+  showScoreFeedback() {
+    this.clearScoreFeedbackTimer();
+    this.scoreFeedbackTimer = setTimeout(() => {
+      const clearedPlayers = this.data.players.map(p => ({
+        ...p,
+        highlight: false,
+        scoreChange: 0
+      }));
+      this.setData({ players: clearedPlayers });
+      this.scoreFeedbackTimer = null;
+    }, FEEDBACK_DURATION);
+  },
+
   calculateScore(scoreType, dianPaoIndex) {
     const { players, currentWinner: winnerIndex } = this.data;
-    const baseScore = scoreType.value;
-    let newPlayers = players.map(p => ({ ...p, scoreChange: 0, highlight: false }));
-
-    if (scoreType.type === 'dianpao') {
-      let winnerGain, dianPaoLoss, otherLoss;
-      
-      if (baseScore === 4) {
-        winnerGain = 8;
-        dianPaoLoss = -4;
-        otherLoss = -2;
-      } else {
-        winnerGain = 6;
-        dianPaoLoss = -2;
-        otherLoss = -2;
-      }
-
-      newPlayers[winnerIndex].score += winnerGain;
-      newPlayers[winnerIndex].scoreChange = winnerGain;
-      newPlayers[winnerIndex].highlight = true;
-
-      newPlayers[dianPaoIndex].score += dianPaoLoss;
-      newPlayers[dianPaoIndex].scoreChange = dianPaoLoss;
-
-      newPlayers.forEach((p, index) => {
-        if (index !== winnerIndex && index !== dianPaoIndex) {
-          p.score += otherLoss;
-          p.scoreChange = otherLoss;
-        }
-      });
-    } else {
-      let winnerGain, othersLoss;
-      
-      if (scoreType.name === '杠大8分') {
-        winnerGain = 24;
-        othersLoss = -8;
-      } else if (scoreType.name === '杠小6分') {
-        winnerGain = 18;
-        othersLoss = -6;
-      } else if (baseScore === 4) {
-        winnerGain = 12;
-        othersLoss = -4;
-      } else if (baseScore === 3) {
-        winnerGain = 9;
-        othersLoss = -3;
-      } else {
-        winnerGain = 6;
-        othersLoss = -2;
-      }
-
-      newPlayers[winnerIndex].score += winnerGain;
-      newPlayers[winnerIndex].scoreChange = winnerGain;
-      newPlayers[winnerIndex].highlight = true;
-
-      newPlayers.forEach((p, index) => {
-        if (index !== winnerIndex) {
-          p.score += othersLoss;
-          p.scoreChange = othersLoss;
-        }
-      });
-    }
+    const scoreChanges = getScoreChanges(scoreType, winnerIndex, dianPaoIndex);
+    const newPlayers = players.map((p, index) => ({
+      ...p,
+      score: p.score + scoreChanges[index],
+      scoreChange: scoreChanges[index],
+      highlight: index === winnerIndex
+    }));
 
     // 记录历史
     const record = {
@@ -199,27 +247,18 @@ Page({
       scoreType: scoreType,
       dianPaoIndex: scoreType.type === 'dianpao' ? dianPaoIndex : -1,
       dianPaoName: scoreType.type === 'dianpao' ? players[dianPaoIndex].name : null,
-      scoreChanges: newPlayers.map(p => ({
+      scoreChanges: newPlayers.map((p, index) => ({
         name: p.name,
-        change: p.scoreChange
-      })),
-      scoresAfter: newPlayers.map(p => p.score)
+        change: scoreChanges[index]
+      }))
     };
-    const history = [record, ...this.data.history].slice(0, 50); // 最多保存50条
+    const history = [record, ...this.data.history].slice(0, MAX_HISTORY_COUNT);
     this.saveHistory(history);
 
     this.setData({ players: newPlayers, history }, () => {
-      this.saveScores();
+      this.saveScores(newPlayers);
       wx.showToast({ title: '计分成功', icon: 'success', duration: 1500 });
-      
-      setTimeout(() => {
-        const clearedPlayers = this.data.players.map(p => ({
-          ...p,
-          highlight: false,
-          scoreChange: 0
-        }));
-        this.setData({ players: clearedPlayers });
-      }, 3000);
+      this.showScoreFeedback();
     });
   },
 
@@ -231,12 +270,13 @@ Page({
         if (res.confirm) {
           const resetPlayers = this.data.players.map(p => ({
             ...p,
-            score: 20,
+            score: INITIAL_SCORE,
             scoreChange: 0,
             highlight: false
           }));
           this.setData({ players: resetPlayers, history: [] }, () => {
-            this.saveScores();
+            this.clearScoreFeedbackTimer();
+            this.saveScores(resetPlayers);
             this.saveHistory([]);
             wx.showToast({ title: '已重置', icon: 'success' });
           });
@@ -271,6 +311,10 @@ Page({
   deleteRecord(index) {
     let history = [...this.data.history];
     const deletedRecord = history[index];
+    if (!deletedRecord) {
+      return;
+    }
+
     history.splice(index, 1);
     
     // 回退分数
@@ -284,9 +328,10 @@ Page({
     }));
     
     this.saveHistory(history);
-    this.saveScores();
-    this.setData({ history, players });
-    wx.showToast({ title: '已删除', icon: 'success' });
+    this.setData({ history, players }, () => {
+      this.saveScores(players);
+      wx.showToast({ title: '已删除', icon: 'success' });
+    });
   },
 
   // 编辑记录
@@ -302,7 +347,12 @@ Page({
   },
 
   closeEditModal() {
-    this.setData({ showEditModal: false, editingRecord: null, editingIndex: -1 });
+    this.setData({
+      showEditModal: false,
+      editingRecord: null,
+      editingIndex: -1,
+      selectedType: null
+    });
   },
 
   // 选择编辑的胡牌类型
@@ -322,56 +372,23 @@ Page({
     }
   },
 
-  // 选择编辑的点炮者
-  onEditSelectDianPao(e) {
-    const dianPaoIndex = parseInt(e.currentTarget.dataset.index);
-    this.setData({ showDianPaoModal: false });
-    this.applyEdit(this.data.editingRecord, dianPaoIndex);
-  },
-
   // 应用编辑
   applyEdit(editingRecord, newDianPaoIndex) {
     const { players, history, editingIndex } = this.data;
     const oldRecord = history[editingIndex];
+    if (!oldRecord) {
+      return;
+    }
     
     // 回退旧记录的分数
-    let newScores = players.map((p, i) => p.score - oldRecord.scoreChanges[i].change);
+    const revertedScores = players.map((p, i) => p.score - oldRecord.scoreChanges[i].change);
     
     // 计算新的分数变化
     const newScoreType = editingRecord.newScoreType || oldRecord.scoreType;
-    const baseScore = newScoreType.value;
-    let newScoreChanges = newScores.map(() => 0);
-    
-    if (newScoreType.type === 'dianpao') {
-      let winnerGain, dianPaoLoss, otherLoss;
-      if (baseScore === 4) {
-        winnerGain = 8; dianPaoLoss = -4; otherLoss = -2;
-      } else {
-        winnerGain = 6; dianPaoLoss = -2; otherLoss = -2;
-      }
-      newScoreChanges[oldRecord.winnerIndex] = winnerGain;
-      newScoreChanges[newDianPaoIndex] = dianPaoLoss;
-      newScores.forEach((_, i) => {
-        if (i !== oldRecord.winnerIndex && i !== newDianPaoIndex) {
-          newScoreChanges[i] = otherLoss;
-        }
-      });
-    } else {
-      let winnerGain, othersLoss;
-      if (newScoreType.name === '杠大8分') { winnerGain = 24; othersLoss = -8; }
-      else if (newScoreType.name === '杠小6分') { winnerGain = 18; othersLoss = -6; }
-      else if (baseScore === 4) { winnerGain = 12; othersLoss = -4; }
-      else if (baseScore === 3) { winnerGain = 9; othersLoss = -3; }
-      else { winnerGain = 6; othersLoss = -2; }
-      
-      newScoreChanges[oldRecord.winnerIndex] = winnerGain;
-      newScores.forEach((_, i) => {
-        if (i !== oldRecord.winnerIndex) newScoreChanges[i] = othersLoss;
-      });
-    }
+    const newScoreChanges = getScoreChanges(newScoreType, oldRecord.winnerIndex, newDianPaoIndex);
     
     // 更新分数
-    newScores = newScores.map((score, i) => score + newScoreChanges[i]);
+    const newScores = revertedScores.map((score, i) => score + newScoreChanges[i]);
     
     // 更新玩家
     const newPlayers = players.map((p, i) => ({
@@ -387,23 +404,23 @@ Page({
       scoreType: newScoreType,
       dianPaoIndex: newDianPaoIndex,
       dianPaoName: newDianPaoIndex >= 0 ? players[newDianPaoIndex].name : null,
-      scoreChanges: newScoreChanges.map((change, i) => ({ name: players[i].name, change })),
-      scoresAfter: newScores
+      scoreChanges: newScoreChanges.map((change, i) => ({ name: players[i].name, change }))
     };
     
     const newHistory = [...history];
-    newHistory[editingIndex] = updatedRecord;
+    newHistory[editingIndex] = normalizeRecord(updatedRecord);
     
     this.saveHistory(newHistory);
-    this.saveScores();
     this.setData({
       players: newPlayers,
       history: newHistory,
       showEditModal: false,
       editingRecord: null,
-      editingIndex: -1
+      editingIndex: -1,
+      selectedType: null
+    }, () => {
+      this.saveScores(newPlayers);
+      wx.showToast({ title: '修改成功', icon: 'success' });
     });
-    
-    wx.showToast({ title: '修改成功', icon: 'success' });
   }
 });

@@ -5,7 +5,7 @@
 project.private.config.json
 
 # 日志
-logs/
+/logs/
 *.log
 
 # 编辑器

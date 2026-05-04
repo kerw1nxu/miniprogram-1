@@ -291,7 +291,7 @@
           <view 
             class="dianpao-option player-north" 
             data-index="3"
-            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+            bindtap="onSelectDianPao"
           >
             <view class="content-wrapper rotate-north">
               <text class="option-name">北</text>
@@ -305,7 +305,7 @@
             class="dianpao-option player-west" 
             wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 2) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 2)}}"
             data-index="2"
-            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+            bindtap="onSelectDianPao"
           >
             <view class="content-wrapper rotate-west">
               <text class="option-name">西</text>
@@ -318,7 +318,7 @@
             class="dianpao-option player-east" 
             wx:if="{{(showDianPaoModal && !editingRecord && currentWinner !== 0) || (showDianPaoModal && editingRecord && editingRecord.winnerIndex !== 0)}}"
             data-index="0"
-            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+            bindtap="onSelectDianPao"
           >
             <view class="content-wrapper rotate-east">
               <text class="option-name">东</text>
@@ -331,7 +331,7 @@
           <view 
             class="dianpao-option player-south" 
             data-index="1"
-            bindtap="{{editingRecord ? 'onEditSelectDianPao' : 'onSelectDianPao'}}"
+            bindtap="onSelectDianPao"
           >
             <view class="content-wrapper rotate-south">
               <text class="option-name">南</text>

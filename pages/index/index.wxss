@@ -409,40 +409,6 @@ page {
   line-height: 1.2;
 }
 
-.type-desc {
-  font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.5);
-  text-align: center;
-}
-
-/* 放炮者选择 */
-.player-list {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-around;
-  margin-bottom: 30rpx;
-}
-
-.player-option {
-  width: 140rpx;
-  height: 140rpx;
-  border-radius: 20rpx;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 8rpx 20rpx rgba(0, 0, 0, 0.3);
-}
-
-.player-option.east { background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); }
-.player-option.south { background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%); }
-.player-option.west { background: linear-gradient(135deg, #8e44ad 0%, #6c3483 100%); }
-.player-option.north { background: linear-gradient(135deg, #2980b9 0%, #1a5276 100%); }
-
-.player-option:active {
-  transform: scale(0.95);
-  opacity: 0.8;
-}
-
 .option-name {
   font-size: 40rpx;
   font-weight: bold;
